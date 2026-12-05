@@ -55,8 +55,7 @@
      &            K1W      ,K2W      ,K11W     ,K21W     ,AF11     ,    &
      &            FKLAP    ,FKLAP1   ,FKLAM    ,FKLAM1   ,ACL1     ,    &
      &            ACL2     ,CL11     ,CL21     ,DAL1     ,DAL2     ,    &
-     &            FRH      ,KFRH     ,MFRSTLW  ,MLSTHG, &
-     &            ALAMD    ,CON_WAM
+     &            FRH      ,KFRH     ,MFRSTLW  ,MLSTHG
       USE YOWPARAM , ONLY : NANG     ,NFRE
       USE YOWPCONS , ONLY : PI       ,DEG      ,G        ,G_EARTH
       USE YOWTEST  , ONLY : IU06
@@ -67,6 +66,8 @@
 !
 !*    *PARAMETER*  FOR DISCRETE APPROXIMATION OF NONLINEAR TRANSFER
 
+      REAL(KIND=JWRB), PARAMETER :: ALAMD=0.19_JWRB
+      REAL(KIND=JWRB), PARAMETER :: CON_WAM=4000.0_JWRB
       REAL(KIND=JWRB) :: CON
 !
 !*     VARIABLE.   TYPE.     PURPOSE.

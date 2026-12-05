@@ -82,7 +82,6 @@
       USE YOWICE   , ONLY : LICERUN  ,LMASKICE ,LWAMRSETCI ,            &
      &            LCIWA1, LCIWA2, LCIWA3, LCISCAL,                      &
      &            LICETH 
-      USE YOWINDN  , ONLY : ALAMD    ,CON_WAM
       USE YOWMESPAS, ONLY : LFDBIOOUT,LGRIBIN  ,LGRIBOUT ,LNOCDIN
       USE YOWMAP   , ONLY : CLDOMAIN
       USE YOWMPP   , ONLY : IRANK    ,NPROC
@@ -234,7 +233,6 @@
      &   LLNORMWAMOUT_GLOBAL, CNORMWAMOUT_FILE,                         &
      &   LICERUN, LCIWA1, LCIWA2, LCIWA3, LCISCAL,                      &
      &   LICETH,                                                        &
-     &   ALAMD    ,CON_WAM,                                             &
      &   LWVFLX_SNL,                                                    &
      &   LWNEMOCOU, NEMOFRCO,                                           &
      &   LWNEMOCOUSEND, LWNEMOCOUSTK, LWNEMOCOUSTRN, LWNEMOCOUWRS,      &
@@ -784,10 +782,6 @@
       LWAMRSETCI = .FALSE.
 
       LICETH = .FALSE.
-
-      ALAMD=0.19_JWRB
-
-      CON_WAM=4000.0_JWRB
 
       LLSOURCE = .TRUE.
 
