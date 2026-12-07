@@ -108,12 +108,23 @@
 !*    3. OUTPUT IN PURE BINARY FORM (obsolete)
 !        --------------------------
       IF (FFLAG20 .AND. CDTINTT == CDTPRO ) THEN
+        ICOUNT=0
         DO IFLAG = 1, JPPFLAG
           IF (FFLAG(IFLAG) .AND. IRANK == IPFGTBL(IFLAG)) THEN
+            ICOUNT=ICOUNT+1
+            IF (ICOUNT > SIZE(GOUT,3)) THEN
+              WRITE(NULERR,*) ' -------------------------------------'
+              WRITE(NULERR,*) ' ERROR in OUTINT PURE BINARY OUTOUT '
+              WRITE(NULERR,*) ' ACCESSING MORE FIELDS THAN AVAILABLE'
+              WRITE(NULERR,*) ' SIZE(GOUT,3) = ',SIZE(GOUT,3) 
+              WRITE(NULERR,*) ' -------------------------------------'
+              CALL ABORT1
+            ENDIF
+
             WRITE (IU20) CDTPRO, NGX, NGY, IRGG
             WRITE (IU20) AMOWEP,AMOSOP,AMOEAP,AMONOP
             WRITE (IU20) ZDELLO, NLONRGG, DELPHI
-            WRITE (IU20) GOUT(:,:,IFLAG)
+            WRITE (IU20) GOUT(:,:,ICOUNT)
           ENDIF
         ENDDO
       ENDIF
