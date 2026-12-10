@@ -71,7 +71,7 @@
 !                 to be used but rather IDATAWL, A NEW VARIABLE WHICH
 !                 IS SUPPLIED IN WAMINPUT
 
-!          Oct 97 Jean Bidlot : use of the new ice mask instead of 
+!          Oct 97 Jean Bidlot : use of the new ice mask instead of
 !                 SST field to determine whether an observation which
 !                 falls on a model sea point.
 
@@ -99,7 +99,8 @@
       USE YOWABORT,  ONLY : WAM_ABORT
       USE YOWALTAS , ONLY : NUMALT   ,NALTDT   ,IJALT    ,    &
      &                      ALTDATA  ,NALTEDT  ,NALTUDT  ,    &
-     &                      ALTEXDATA,ALTUNDATA,CDATEOBS
+     &                      ALTEXDATA,ALTUNDATA,CDATEOBS ,    &
+     &                      LRALTPREPROC, LECALTDA, LODBRALT
       USE YOWGRID  , ONLY : NCHNK  ,KIJL4CHNK, IJFROMCHNK
       USE YOWMAP   , ONLY : BLK2GLO  ,IPER     ,AMOWEP   ,              &
      &                      AMOSOP   ,XDELLA   ,ZDELLO   ,NLONRGG  ,    &
@@ -124,7 +125,7 @@
 
       INTEGER(KIND=JWIM), INTENT(OUT) :: NWH
       INTEGER(KIND=JWIM), INTENT(IN) :: IDATAWL
-      INTEGER(KIND=JWIM), INTENT(IN) :: NDIMIJALT 
+      INTEGER(KIND=JWIM), INTENT(IN) :: NDIMIJALT
       LOGICAL, INTENT(IN) :: LAVERAGE
 
       INTEGER(KIND=JWIM), DIMENSION(:), INTENT(IN), OPTIONAL :: IOBSERRSATID
@@ -138,7 +139,8 @@
       INTEGER(KIND=JWIM) :: NMAXCOUNT
       INTEGER(KIND=JWIM) :: IJ, IJ2, I, J, IC, JSN, J1, IP1
       INTEGER(KIND=JWIM) :: ICHNK, IPRM
-      INTEGER(KIND=JWIM) :: IUME, IOSZX
+      INTEGER(KIND=JWIM), SAVE :: IUME
+      INTEGER(KIND=JWIM) :: IUMCT, IOSZX
       INTEGER(KIND=JWIM) :: IOUTINP 
       INTEGER(KIND=JWIM) :: NBL, IOBL , IBL
       INTEGER(KIND=JWIM) :: NN, NUWH, IOBS
@@ -203,6 +205,8 @@
       LOGICAL :: LLNEW
       LOGICAL :: LLRAWA
 
+      DATA IUME /-1/
+
 !*     VARIABLE     TYPE     PURPOSE.
 !      --------     ----     --------
 
@@ -229,7 +233,7 @@
       IF (PRESENT(IOUTINPUT) ) THEN
         IOUTINP = IOUTINPUT
       ELSE
-        IOUTINP = -1 
+        IOUTINP = -1
       ENDIF
 
       IF (PRESENT(LLRAWASCII) ) THEN
@@ -292,61 +296,69 @@
 !*    1. READ INPUT DATA TO DETERMINE THE MAXIMUM NUMBER
 !        -----------------------------------------------
 
-      DO IUME=33,99,1
-        INQUIRE ( UNIT=IUME, OPENED=LOPENED)
-        IF ( .NOT. LOPENED) THEN
-          WRITE(IU06,*) ' GRDATA : TAKES UNIT ',IUME,' AS ALTIMETER DATA INPUT UNIT'
-          WRITE(IU06,*) ' '
-          EXIT 
-        ENDIF
-      ENDDO
+      IF (LECALTDA .OR. (.NOT. LECALTDA .AND. IUME < 0) ) THEN
+        DO IUMCT=33,99,1
+          INQUIRE ( UNIT=IUMCT, OPENED=LOPENED)
+          IF ( .NOT. LOPENED) THEN
+            IUME = IUMCT
+            WRITE(IU06,*) ' GRDATA : TAKES UNIT ',IUME,' AS ALTIMETER DATA INPUT UNIT'
+            WRITE(IU06,*) ' '
+            EXIT 
+          ENDIF
+        ENDDO
+      ENDIF
 
       ICOUNTD(:) = 0
       JBUFRSAT(:) = 0
       LEOFD=.FALSE.
 
-      LLOOP = .TRUE.
-      DO WHILE(LLOOP)
-        CALL READSAT (IU06, IUME, LLRAWA, CDTPRO, IDENTI, ISENSOR,        &
-     &                CDATE, RLAT, RLON, IDES_HS, SWH,                    &
-     &                IDES_WS, WS, LEOFD, YOFID)
+      IF (LECALTDA) THEN
+!       READ ONCE TO OBTAIN NMAXCOUNT INSTEAD OF GUESSING ITS MAX VALUE
+        LLOOP = .TRUE.
+        DO WHILE(LLOOP)
+          CALL READSAT (IU06, IUME, LLRAWA, CDTPRO, IDENTI, ISENSOR,        &
+     &                  CDATE, RLAT, RLON, IDES_HS, SWH,                    &
+     &                  IDES_WS, WS, LEOFD, YOFID)
 
-        IF ( .NOT. LEOFD) THEN
+          IF ( .NOT. LEOFD ) THEN
 
-          IF ( IOUTINP > 0 ) THEN
-!           FOR DEBUGGING WRITE OUT WHAT WAS READ IN READSAT
-            WRITE(IOUTINP,1111) CDATE, IDENTI, ISENSOR, RLAT, RLON, IDES_WS, WS, IDES_HS, SWH
-          ENDIF
-1111      FORMAT(A14,2(1X,I5),2(1X,F7.2),2(1X,I5,1X,F7.3))
-
-!         WHICH SATELLITE IS IT
-          DO ISAT=1,NUMALT
-            IF (JBUFRSAT(ISAT) == 0) THEN
-              JBUFRSAT(ISAT)=IDENTI
-              KSAT=ISAT
-              EXIT
+            IF ( IOUTINP > 0 ) THEN
+!             FOR DEBUGGING WRITE OUT WHAT WAS READ IN READSAT
+              WRITE(IOUTINP,1111) CDATE, IDENTI, ISENSOR, RLAT, RLON, IDES_WS, WS, IDES_HS, SWH
             ENDIF
-            IF (JBUFRSAT(ISAT) == IDENTI) THEN
-              KSAT=ISAT
-              EXIT
+1111        FORMAT(A14,2(1X,I5),2(1X,F7.2),2(1X,I5,1X,F7.3))
+
+!           WHICH SATELLITE IS IT
+            DO ISAT=1,NUMALT
+              IF (JBUFRSAT(ISAT) == 0) THEN
+                JBUFRSAT(ISAT)=IDENTI
+                KSAT=ISAT
+                EXIT
+              ENDIF
+              IF (JBUFRSAT(ISAT) == IDENTI) THEN
+                KSAT=ISAT
+                EXIT
+              ENDIF
+            ENDDO
+            IF (ISAT > NUMALT) THEN
+              WRITE(IU06,*) ' GRDATA : WARNING MORE SATELLITES IN INPUT THAN ALLOWED BY NUMALT !!!'
+              WRITE(IU06,*) '          THE SATELLITE IS ',IDENTI
+              WRITE(IU06,*) '          NEW DATA WILL NOT BE ALLOWED IN ' 
+            ELSE
+              ICOUNTD(KSAT) = ICOUNTD(KSAT)+1
             ENDIF
-          ENDDO
-          IF (ISAT > NUMALT) THEN
-            WRITE(IU06,*) ' GRDATA : WARNING MORE SATELLITES IN INPUT THAN ALLOWED BY NUMALT !!!'
-            WRITE(IU06,*) '          THE SATELLITE IS ',IDENTI
-            WRITE(IU06,*) '          NEW DATA WILL NOT BE ALLOWED IN ' 
           ELSE
-            ICOUNTD(KSAT) = ICOUNTD(KSAT)+1
+            LLOOP = .FALSE.
+            NMAXCOUNT = MAX(MAXVAL(ICOUNTD(:)),1)
+            CLOSE (IUME,IOSTAT=IOSZX)
+            WRITE(IU06,*) ' '
+            WRITE(IU06,*) ' GRDATA ICOUNTD : ',ICOUNTD
+            WRITE(IU06,*) ' '
           ENDIF
-        ELSE
-          LLOOP = .FALSE.
-          NMAXCOUNT = MAX(MAXVAL(ICOUNTD(:)),1)
-          CLOSE (IUME,IOSTAT=IOSZX)
-          WRITE(IU06,*) ' '
-          WRITE(IU06,*) ' GRDATA ICOUNTD : ',ICOUNTD
-          WRITE(IU06,*) ' '
-        ENDIF
-      ENDDO
+        ENDDO
+      ELSE
+        NMAXCOUNT = NGX*NGY
+      ENDIF
 
 !*    2. INITIALIZE ARRAYS, counters and units.
 !        --------------------------------------
@@ -371,16 +383,18 @@
         ALLOCATE(NR(NMAXCOUNT,NUMALT))
       ENDIF
 
-      ! XLATTMP(real8), XLONTMP(real8), XWSTMP, CDATETMP   ARE
-      ! TEMPORARY ARRAYS TO HOLD INDIVIDUAL TIME AND LOCATION 
-      ! OF THE LAST OBSERVATION AT A GIVEN MODEL GRID POINT.
-      ! THIS IS OK IF THERE IS NO AVERAGING INVOLVED.
-      ! HOWEVER, IT SHOULD BE CORRECTED LATER TO TAKE ORIGINAL 
-      ! OBSERVATIONS INTO ACCOUNT.
-      ALLOCATE(XLATTMP (NMAXCOUNT,NUMALT))
-      ALLOCATE(XLONTMP (NMAXCOUNT,NUMALT))
-      ALLOCATE(XWSTMP  (NMAXCOUNT,NUMALT))
-      ALLOCATE(CDATETMP(NMAXCOUNT,NUMALT))
+      IF (LODBRALT .OR. LLUNSTR) THEN
+        ! XLATTMP(real8), XLONTMP(real8), XWSTMP, CDATETMP   ARE
+        ! TEMPORARY ARRAYS TO HOLD INDIVIDUAL TIME AND LOCATION 
+        ! OF THE LAST OBSERVATION AT A GIVEN MODEL GRID POINT.
+        ! THIS IS OK IF THERE IS NO AVERAGING INVOLVED.
+        ! HOWEVER, IT SHOULD BE CORRECTED LATER TO TAKE ORIGINAL 
+        ! OBSERVATIONS INTO ACCOUNT.
+        ALLOCATE(XLATTMP (NMAXCOUNT,NUMALT))
+        ALLOCATE(XLONTMP (NMAXCOUNT,NUMALT))
+        ALLOCATE(XWSTMP  (NMAXCOUNT,NUMALT))
+        ALLOCATE(CDATETMP(NMAXCOUNT,NUMALT))
+      ENDIF
 
       IFLAG(:,:) = -1
       ICOUNT2IJ(:,:) = 0
@@ -595,6 +609,12 @@
      &              IDES_WS, WS, LEOFD, YOFID)
 
       IF (LEOFD) GOTO 4000
+      IF (.NOT. LECALTDA .AND. CDATE < CBEGINDT) GOTO 3000
+!     !!!! MeteoFrance input with altidata implies that the data are sorted chronologically !!! (not ideal !!!!)
+      IF (.NOT. LECALTDA .AND. CDATE > CENDDT) THEN
+        BACKSPACE(IUME)
+        GOTO 4000
+      ENDIF
 
 !     WHICH SATELLITE IS IT
       DO ISAT=1,NUMALT
@@ -608,7 +628,12 @@
           EXIT
         ENDIF
       ENDDO
-      IF (ISAT > NUMALT) GOTO 3000
+      IF (ISAT > NUMALT) THEN
+        WRITE(IU06,*) ' GRDATA : WARNING MORE SATELLITES IN INPUT THAN ALLOWED BY NUMALT !!!'
+        WRITE(IU06,*) '          THE SATELLITE IS ',IDENTI
+        WRITE(IU06,*) '          NEW DATA WILL NOT BE ALLOWED IN '
+        GOTO 3000
+      ENDIF
 
       ICOUNTD(KSAT) = ICOUNTD(KSAT)+1
 
@@ -685,15 +710,17 @@
             ICOUNT2IJ(ICUNQ(KSAT),KSAT) = IJ
           ENDIF
 
-          IF (LLUNSTR) THEN
-            XLATTMP (ICUNQ(KSAT),KSAT)=XLAC
-            XLONTMP (ICUNQ(KSAT),KSAT)=XLOC
-          ELSE
-            XLATTMP (ICUNQ(KSAT),KSAT)=REAL(RLAT,JWRU)
-            XLONTMP (ICUNQ(KSAT),KSAT)=REAL(RLON,JWRU)
+          IF (LODBRALT .OR. LLUNSTR) THEN
+            IF (LLUNSTR) THEN
+              XLATTMP (ICUNQ(KSAT),KSAT)=XLAC
+              XLONTMP (ICUNQ(KSAT),KSAT)=XLOC
+            ELSE
+              XLATTMP (ICUNQ(KSAT),KSAT)=REAL(RLAT,JWRU)
+              XLONTMP (ICUNQ(KSAT),KSAT)=REAL(RLON,JWRU)
+            ENDIF
+            XWSTMP  (ICUNQ(KSAT),KSAT)=WS
+            CDATETMP(ICUNQ(KSAT),KSAT)=CDATE
           ENDIF
-          XWSTMP  (ICUNQ(KSAT),KSAT)=WS
-          CDATETMP(ICUNQ(KSAT),KSAT)=CDATE
 
 !         BLACKLISTED ?
           LBLKLIST_SWH=.FALSE.
@@ -848,7 +875,7 @@
                 IFLAG(IC,ISAT) = -2
                 NWH = NWH + 1
               ELSE
-                IF ( IFLAG(IC,ISAT) /= 0 ) IFLAG(IC,ISAT) = 1 
+                IF ( IFLAG(IC,ISAT) /= 0 ) IFLAG(IC,ISAT) = 1
                 NWH = NWH + 1
               ENDIF
             ENDDO
@@ -934,27 +961,29 @@
                 IJALT(IOBS,2) = JBUFRSAT(ISAT)
                 IJALT(IOBS,3) = IFLAG(IC,ISAT)
 
-                ! NOTE THAT WE NEED TO PASS ALL DATA TO ODB EVEN THOSE REJECTED.
-                ! NEW FLAGS NEED TO BE DESIGNED FOR THAT.
-                ! FOR THE TIME BEING ONLY ACCEPTED OBS ARE PASSED TO ODB.
-                ALTEXDATA(IOBS,1) = REAL(XLATTMP(IC,ISAT),JWRB)
-                ALTEXDATA(IOBS,2) = REAL(XLONTMP(IC,ISAT),JWRB)
-                ALTEXDATA(IOBS,3) = XWSTMP(IC,ISAT)
-                CDATEOBS (IOBS)   = CDATETMP(IC,ISAT)
+                IF (LODBRALT) THEN
+                  ! NOTE THAT WE NEED TO PASS ALL DATA TO ODB EVEN THOSE REJECTED.
+                  ! NEW FLAGS NEED TO BE DESIGNED FOR THAT.
+                  ! FOR THE TIME BEING ONLY ACCEPTED OBS ARE PASSED TO ODB.
+                  ALTEXDATA(IOBS,1) = REAL(XLATTMP(IC,ISAT),JWRB)
+                  ALTEXDATA(IOBS,2) = REAL(XLONTMP(IC,ISAT),JWRB)
+                  ALTEXDATA(IOBS,3) = XWSTMP(IC,ISAT)
+                  CDATEOBS (IOBS)   = CDATETMP(IC,ISAT)
+
+                  !! NO REAL QC ON WIND SPEED YET !!!
+                  !! only that there is a wave height and wind speed > WSMIN
+                  IF (XWSTMP(IC,ISAT) > WSMIN) THEN
+                    !! wind data are passive
+                    IJALT(IOBS,4) = 0
+                  ELSE
+                    IJALT(IOBS,4) = -2
+                  ENDIF
+                ENDIF
 
                 IF (LLUNSTR) THEN
                   ALTUNDATA(IOBS,1) = XLATTMP(IC,ISAT)
                   ALTUNDATA(IOBS,2) = XLONTMP(IC,ISAT)
                 ENDIF 
-
-                !! NO REAL QC ON WIND SPEED YET !!!
-                !! only that there is a wave height and wind speed > WSMIN
-                IF (XWSTMP(IC,ISAT) > WSMIN) THEN
-                  !! wind data are passive
-                  IJALT(IOBS,4) = 0 
-                ELSE
-                  IJALT(IOBS,4) = -2
-                ENDIF
 
                 ! BIAS CORRECTION IS DONE IF NEEDED
                 IF (LLDOBC) THEN
@@ -998,11 +1027,11 @@
       DEALLOCATE(IFLAG)
       DEALLOCATE(ICOUNT2IJ)
       DEALLOCATE(WHME)
-
-      DEALLOCATE(XLATTMP)
-      DEALLOCATE(XLONTMP)
-      DEALLOCATE(XWSTMP)
-      DEALLOCATE(CDATETMP)
+ 
+      IF (ALLOCATED(XLATTMP)) DEALLOCATE(XLATTMP)
+      IF (ALLOCATED(XLONTMP)) DEALLOCATE(XLONTMP)
+      IF (ALLOCATED(XWSTMP)) DEALLOCATE(XWSTMP)
+      IF (ALLOCATED(CDATETMP)) DEALLOCATE(CDATETMP)
 
       IF (NBL > 0) THEN
         DEALLOCATE(STATID)
@@ -1025,7 +1054,8 @@
       WRITE (IU06,*) '         WAVE HEIGHT AT ', NWH,' GRID POINTS'
       WRITE (IU06,*) ' '
 
-      CLOSE (IUME,IOSTAT=IOSZX)
+!     METEOFRANCE HAS ALL THE DATA IN ONE FILE, SO IT MUST REMAIN OPENED
+      IF (LECALTDA) CLOSE (IUME,IOSTAT=IOSZX)
 
       IF (LHOOK) CALL DR_HOOK('GRDATA',1,ZHOOK_HANDLE)
 

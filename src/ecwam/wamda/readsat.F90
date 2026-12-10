@@ -165,6 +165,10 @@
          OPEN (UNIT=IUME, FILE='altidata')
          LLEOFD=.FALSE.
 
+         WRITE(IU06,*) ''
+         WRITE(IU06,*) ' FILE altidata IS NOW OPENED ON UNIT ',IUME
+         WRITE(IU06,*) ''
+
         ENDIF
 
       ENDIF
@@ -186,7 +190,7 @@
           isensor = 1000
           ides_hs = 11028
           ides_ws = 11012
-          READ(IUME,'(a14,2f8.2,2f6.2,i2)',END=4000)  CDATE,RLAT, RLON,SWH,WS,IDENTI 
+          READ(IUME,'(a14,2f8.2,2f6.2,i2)',END=4000)  CDATE,RLAT,RLON,SWH,WS,IDENTI
         ENDIF
       ELSE
 !       BINARY INPUT AS USED AT ECMWF

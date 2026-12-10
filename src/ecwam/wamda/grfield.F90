@@ -70,7 +70,7 @@ SUBROUTINE GRFIELD(BLK2GLO, FL1, INTFLDS, MINIJS, MAXIJL, WHMOD,   &
      &            ALTDATA ,IBUFRSAT ,NALTUDT  ,ALTUNDATA,               &
      &            XKAPPA2  ,HSCOEFCOR,HSCONSCOR ,LALTCOR ,LALTLRGR ,    &
      &            LALTGRDOUT, LODBRALT, CSATNAME,LALTPASSIV,            &
-     &            LRALTPREPROC, LRALTASCII, LRALTAVERAGE
+     &            LRALTPREPROC, LRALTASCII, LRALTAVERAGE, LECALTDA
       USE YOWGRID  , ONLY : IJSLOC   ,IJLLOC   ,IJGLOBAL_OFFSET    ,    &
      &                      SINPH    ,COSPH,                            &
      &                      NPROMA_WAM, NCHNK, ICHNKFROMIJ, IPRMFROMIJ 
@@ -923,7 +923,7 @@ ENDIF
               WRITE(IUMAIL,*)''
               WRITE(IUMAIL,*)'          !!!!!! WARNING !!!!!! '
               CLOSE(IUMAIL)
-              CALL SYSTEM (' mail james.steer < MM ' )
+              IF (LECALTDA) CALL SYSTEM (' mail james.steer < MM ' )
             ENDIF
           ENDIF
 
