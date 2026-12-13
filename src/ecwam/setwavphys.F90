@@ -46,9 +46,9 @@ IF (LHOOK) CALL DR_HOOK('SETWAVPHYS',0,ZHOOK_HANDLE)
       IF (IPHYS == 0) THEN
 !       JANSSSEN WIND INPUT PHYSICS:
         ZALP    = 0.008_JWRB
-        TAILFACTOR = 2.3_JWRB
+        TAILFACTOR = 2.2_JWRB
         ALPHAMIN = 0.0001_JWRB
-        ALPHAPMAX = 0.0335_JWRB
+        ALPHAPMAX = 0.029_JWRB
         TAUWSHELTER = 0.0_JWRB
 
 !       ANGULAR ADJUSTMENT PARAMETERS FOR THE GRAVITY-CAPILLARY MODEL
@@ -75,10 +75,10 @@ IF (LHOOK) CALL DR_HOOK('SETWAVPHYS',0,ZHOOK_HANDLE)
 
           IF(LLNORMAGAM) THEN
            !!! not yet fully tested !!!
-            BETAMAX = 1.25_JWRB
+            BETAMAX = 1.35_JWRB
           ELSE
             !!! untested
-            BETAMAX = 1.25_JWRB
+            BETAMAX = 1.35_JWRB
           ENDIF
 
           CDIS = -1.3_JWRB
@@ -88,7 +88,7 @@ IF (LHOOK) CALL DR_HOOK('SETWAVPHYS',0,ZHOOK_HANDLE)
         ELSE
           ALPHA   = 0.0065_JWRB
           CHNKMIN_U = 33._JWRB
-          BETAMAX = 1.20_JWRB
+          BETAMAX = 1.35_JWRB
 
           CDIS = -1.33_JWRB
           DELTA_SDIS = 0.5_JWRB
@@ -111,13 +111,13 @@ IF (LHOOK) CALL DR_HOOK('SETWAVPHYS',0,ZHOOK_HANDLE)
       ELSE IF (IPHYS == 1) THEN
 !       ARDHUIN ET AL. (2010) WIND INPUT PHYSICS
         ZALP    = 0.008_JWRB
-        TAILFACTOR = 2.3_JWRB
+        TAILFACTOR = 2.2_JWRB
         TAILFACTOR_PM = 0.0_JWRB
 
 !       ANGULAR ADJUSTMENT PARAMETERS FOR THE GRAVITY-CAPILLARY MODEL
         ANG_GC_MIN = 0.45_JWRB
         ANG_GC_A = 0.45_JWRB
-        ANG_GC_B = 0.35_JWRB
+        ANG_GC_B = 0.45_JWRB
         ANG_GC_C = 3.0_JWRB
 
 !       DIRECTIONALITY CORRECTION FACTOR FOR THE GRAVITY-CAPILLARY MODEL
@@ -127,7 +127,7 @@ IF (LHOOK) CALL DR_HOOK('SETWAVPHYS',0,ZHOOK_HANDLE)
           ALPHA   = 0.005_JWRB
           ALPHAMIN = 0.0001_JWRB
           CHNKMIN_U = 28._JWRB
-          ALPHAPMAX = 0.0335_JWRB
+          ALPHAPMAX = 0.029_JWRB
 
           DELTA_THETA_RN = 0.75_JWRB
           DTHRN_A = 0.60_JWRB
@@ -143,17 +143,17 @@ IF (LHOOK) CALL DR_HOOK('SETWAVPHYS',0,ZHOOK_HANDLE)
           SSDSC5  = 0.0_JWRB
 
           IF(LLNORMAGAM) THEN
-            BETAMAX = 1.25_JWRB
+            BETAMAX = 1.35_JWRB
             TAUWSHELTER = 0.0_JWRB
           ELSE
            !!! not yet fully tested !!!
-            BETAMAX = 1.25_JWRB
+            BETAMAX = 1.35_JWRB
             TAUWSHELTER = 0.25_JWRB
           ENDIF
 
         ELSE 
           ALPHA   = 0.0065_JWRB
-          ALPHAPMAX = 0.0335_JWRB
+          ALPHAPMAX = 0.029_JWRB
 
           DELTA_THETA_RN = 0.75_JWRB
           DTHRN_A = 0.60_JWRB
@@ -168,12 +168,12 @@ IF (LHOOK) CALL DR_HOOK('SETWAVPHYS',0,ZHOOK_HANDLE)
           SSDSC5  = 0.0_JWRB
 
           IF(LLNORMAGAM) THEN
-            BETAMAX = 1.25_JWRB
+            BETAMAX = 1.35_JWRB
             TAUWSHELTER = 0.0_JWRB
             ALPHAMIN = 0.0005_JWRB
             CHNKMIN_U = 30._JWRB
           ELSE
-            BETAMAX = 1.25_JWRB
+            BETAMAX = 1.35_JWRB
             TAUWSHELTER = 0.25_JWRB
             ALPHAMIN = 0.0001_JWRB
             CHNKMIN_U = 33._JWRB
