@@ -31,6 +31,7 @@ list( APPEND unwam_srcs
   unwam/yowunpool.F90
 )
 
+
 if( NOT TARGET ecwam_intfb )
    ecbuild_generate_fortran_interfaces(
        TARGET ecwam_intfb
@@ -62,6 +63,7 @@ list( APPEND ecwam_srcs
   chnkmin.F90
   cigetdeac.F90
   cimsstrn.F90
+  cpgrbobstrct.F90
   ctcor.F90
   ctuw.F90
   ctuwdrv.F90
@@ -78,10 +80,10 @@ list( APPEND ecwam_srcs
   file_transfer.F90
   findb.F90
   fkmean.F90
+  fld2wam.F90
   fldinter.F90
   fndprt.F90
   frcutindex.F90
-  gc_dispersion.h
   get_preset_wgrib_template.F90
   getbobstrct.F90
   getgrbobstrct.F90
@@ -131,7 +133,6 @@ list( APPEND ecwam_srcs
   mboxb.F90
   mchunk.F90
   mcout.F90
-  means.F90
   meansqs.F90
   meansqs_gc.F90
   meansqs_lf.F90
@@ -362,6 +363,7 @@ list( APPEND ecwam_srcs
   yowphys.F90
   yowprproc.F90
   yowrefd.F90
+  yowsaras.F90
   yowshal.F90
   yowspec.F90
   yowsphere.F90
@@ -376,6 +378,7 @@ list( APPEND ecwam_srcs
   yowwami.F90
   yowwind.F90
   yowwndg.F90
+  yowwvdisp.F90
   z0wave.F90
 )
 

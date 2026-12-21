@@ -27,14 +27,46 @@ assert_executable_is_available ${MODEL}-${prec} || abort 4
 
 begofrn=$(read_config begin               --format="%Y%m%d%H%M%S")
 endofrn=$(read_config end                 --format="%Y%m%d%H%M%S")
-begoffo=$(read_config forcing.at[1].begin --format="%Y%m%d%H%M%S" --default=${endofrn} )
+begoffo=$(read_config fcbegin --format="%Y%m%d%H%M%S" --default=${endofrn} )
+
 
 find_preproc_files
-find_preset_files ${begofrn}
 
-lgribin=F
-lgribout=F
-lnocdin=T
+if [ $(read_config input.format --default=binary) = binary ] ; then
+  lgribin=F
+else
+  lgribin=T
+fi
+
+input_from=$(read_config input.from --default=preset)
+
+if [ $input_from = preset ] ; then
+  # Note that lnocdin=T is only meaningful for grib restart (lgribin=T) (rather than pure binary)
+  # for which the model drag coefficient and the corresponding 10m wind speed are not available 
+  # For cycling the runs, one will need to extract the relevant parameters from the grib output MPP*
+  # and place them in the relevant CDWAVEIN* and UWAVEIN* files 
+  lnocdin=T
+else
+  lnocdin=F
+fi
+
+if [ $(read_config output.restart.format --default=binary) = binary ] ; then
+  lgribout=F
+else
+  lgribout=T
+fi
+
+
+if [[ ${lgribin} = T ]]; then
+  if [[ ${lnocdin} = T ]]; then
+    initial_file_header_list="SGS"
+  else
+    initial_file_header_list="SGS CDWAVEIN UWAVEIN"
+  fi
+else
+  initial_file_header_list="LAW BLS"
+fi
+find_preset_files ${begofrn} ${initial_file_header_list}
 
 output_fields=$(read_config output.fields.name[:] --default="")
 output_statistics=$(read_config output.statistics.name[:] --default="")
@@ -78,18 +110,34 @@ done
 
 # MODEL SETUP:
 ##############
+cldomain=$(read_config cldomain --default=g)
 wamnang=$(read_config directions)
+wamnfre_phys=$(read_config frequencies_phys)
 wamnfre=$(read_config frequencies)
+fr1=$(read_config fr1 --default=4.177248E-02)
+ifre1=$(read_config ifre1 --default=1)
+lsubgrid=$(read_config lsubgrid --default=T)
+irefra=$(read_config advection.irefra --default=0)
+igrspr=$(read_config advection.igrspr --default=0)
+pgsealleviate=$(read_config advection.pgsealleviate --default=0.0)
+
+iphys=$(read_config physics.iphys --default=1)
+llgcbz0=$(read_config physics.llgcbz0 --default=F)
+llnormagam=$(read_config physics.llnormagam --default=F)
+lmaskice=$(read_config physics.lmaskice --default=T)
+lciwa1=$(read_config physics.lciwa1 --default=F)
+lciwa2=$(read_config physics.lciwa2 --default=F)
+lciwa3=$(read_config physics.lciwa3 --default=F)
+lciscal=$(read_config physics.lciscal --default=F)
+
+
+iassi=$(read_config analysis.iassi --default=0)
+idelalt=$(read_config analysis.idelalt --default=21600)
+laltas=$(read_config analysis.laltas --default=F)
+lsaras=$(read_config analysis.lsaras --default=F)
 
 nproma=$(read_config nproma --default=24)
-iphys=$(read_config iphys --default=1)
-llgcbz0=$(read_config llgcbz0 --default=F)
-llnormagam=$(read_config llnormagam --default=F)
-irefra=$(read_config irefra --default=0)
-lciwa1=$(read_config lciwa1 --default=F)
-lciwa2=$(read_config lciwa2 --default=F)
-lciwa3=$(read_config lciwa3 --default=F)
-lciscal=$(read_config lciscal --default=F)
+ll1d=$(read_config ll1d --default=F)
 
 # read timesteps
 phys_tstp=$(read_config physics.timestep --format=seconds --default=900)
@@ -117,6 +165,8 @@ fi
 ppfreq=$(read_config output.fields.at[0].timestep --format=hours --default=02:00)
 
 forcings_file=$(read_config forcings.file)
+currents_file=$(read_config currents.file --default=NOTFOUND )
+altimeter_data_file=$(read_config analysis.altimeter_data_file --default=NOTFOUND )
 
 function cleanup() {
   shopt -s nullglob
@@ -144,7 +194,7 @@ function cleanup() {
   done
 
   mkdir -p ${RUN_DIR}/restart/
-  for outfile in ${WORK_DIR}/LAW* ${WORK_DIR}/BLS*; do
+  for outfile in ${WORK_DIR}/LAW* ${WORK_DIR}/BLS* ${WORK_DIR}/SGS* ; do
     mv ${outfile} ${RUN_DIR}/restart/
   done
 
@@ -185,14 +235,33 @@ done
 # Initial stress and spectrum
 #############################
 
-for preset_file in LAW${begofrn}_000000000000 BLS${begofrn}_000000000000; do
+rm -rf specwavein cdwavein uwavein
+
+for header in ${initial_file_header_list}; do
+  preset_file=${header}${begofrn}_000000000000
+
   if [[ -r ${RUN_DIR}/restart/${preset_file} ]] ; then
-    ln -sf ${RUN_DIR}/restart/${preset_file} ${preset_file}
+    if [[ ${lgribin} = T ]]; then
+      # Grib restart files
+      if [[ ${header} = SGS ]] ; then
+        ln -sf ${RUN_DIR}/restart/${preset_file} specwavein
+      elif [[ ${header} = CDWAVEIN ]] ; then
+        ln -sf ${RUN_DIR}/restart/${preset_file} cdwavein 
+      elif [[ ${header} = UWAVEIN ]] ; then
+        ln -sf ${RUN_DIR}/restart/${preset_file} uwavein 
+      else
+        ln -sf ${RUN_DIR}/restart/${preset_file} ${preset_file}
+      fi
+    else
+      # Pure binary restart files
+      ln -sf ${RUN_DIR}/restart/${preset_file} ${preset_file}
+    fi
   else
     echo "\n\n\tPRESET FILE ${preset_file} was not found in ${RUN_DIR}/restart"
     trace_ls ${RUN_DIR}/restart
     exit 1
   fi
+
 done
 
 # Forcing
@@ -205,15 +274,51 @@ log ${SCRIPTS_DIR}/ecwam_retrieve.sh ${forcings_file} ${DATA_DIR}/${forcings_fil
 
 ln -s ${DATA_DIR}/${forcings_file} sfcwindin
 
+
+# Surface currents (if needed)
+##############################
+if [ "${currents_file}" != NOTFOUND ]; then
+  log ${SCRIPTS_DIR}/ecwam_retrieve.sh ${currents_file} ${DATA_DIR}/${currents_file} || {
+    echo "ERROR: Could not retrieve surface currents ${currents_file}"
+    exit 4
+}
+
+  ln -s ${DATA_DIR}/${currents_file} currents 
+fi
+
+# Data for data analysis
+########################
+
+if [[ $iassi == 1 ]] ; then
+  if [ "${altimeter_data_file}" != NOTFOUND ]; then
+    log ${SCRIPTS_DIR}/ecwam_retrieve.sh ${altimeter_data_file} ${DATA_DIR}/${altimeter_data_file} || {
+      echo "ERROR: Could not retrieve altimeter data in ${altimeter_data_file}"
+      exit 4
+}
+    tar xvf ${DATA_DIR}/${altimeter_data_file}
+    ls -ltr
+
+  else
+    echo "ERROR: Could not find altimeter data in ${altimeter_data_file}"
+    exit 4
+  fi
+fi
+
 # NAMELIST
 ##########
+## See mpuserin.F90
 
 cat > wam_namelist << EOF
 &NALINE
-  NANG                  = ${wamnang},
-  NFRE                  = 38,
-  NFRE_RED              = ${wamnfre},
   CLHEADER              = " WAVE MODEL ",
+  CLDOMAIN              = "${cldomain}",
+  NPROMA_WAM            = ${nproma},
+  LL1D                  = ${ll1d},
+  NANG                  = ${wamnang},
+  NFRE                  = ${wamnfre_phys},
+  NFRE_RED              = ${wamnfre},
+  FR1                   = ${fr1},
+  IFRE1                 = ${ifre1},
   CBPLTDT               = "${begofrn}",
   CEPLTDT               = "${endofrn}",
   CDATEF                = "${begoffo}",
@@ -222,49 +327,58 @@ cat > wam_namelist << EOF
   IFRELFMAX             = ${ifrelfmax},
   IDELPRO               = ${adv_base_tstp},
   IDELT                 = ${phys_tstp},
-  IDELINT               = ${ppfreq},
-  IDELCUR               = ${idelcur}
-  IREST                 = 1,
-  LFDBIOOUT             = F,
-  LFDB                  = F,
+  IDELCUR               = ${idelcur},
   IPHYS                 = ${iphys},
-  ISHALLO               = 0,
-  ISNONLIN              = 0,
-  LBIWBK                = T,
-  LLCAPCHNK             = T,
   LLGCBZ0               = ${llgcbz0},
   LLNORMAGAM            = ${llnormagam},
-  IPROPAGS              = 2,
-  LSUBGRID              = T,
-  IREFRA                = ${irefra},
+  ISNONLIN              = 0,
   LICERUN               = ${licerun},
-  LMASKICE              = T,
-  LWAMRSETCI            = F,
+  LMASKICE              = ${lmaskice},
+  LCIWA1                = ${lciwa1},
+  LCIWA2                = ${lciwa2},
+  LCIWA3                = ${lciwa3},
+  LICETH                = F,
+  LCISCAL               = ${lciscal},
+  IPROPAGS              = 2,
+  LSUBGRID              = ${lsubgrid},
+  IREFRA                = ${irefra},
+  IGRSPR                = ${igrspr},
+  PGSEALLEVIATE         = ${pgsealleviate},
+  LRELWIND              = T,
+  RWFAC                 = 0.5,
+  IASSI                 = ${iassi},
+  IDELALT               = ${idelalt},
+  LALTAS                = ${laltas}
+  LECALTDA              = T,
+  LRALTPREPROC          = F, 
+  LRALTASCII            = T, 
+  LRALTAVERAGE          = F, 
+  LSARAS                = ${lsaras}
+  LECSARDA              = T,
+  LSARASDIAG            = F,
+  LSWIMAS               = F, 
+  COEFPHI               = 0.02,
+  LFDBIOOUT             = F,
+  LFDB                  = F,
   NGRIB_VERSION         = 2,
-  LL_GRID_SIMPLE_MATRIX = F,
-  LLRSTGRIBPARAM        = F,
+  LLRSTGRIBPARAM        = T,
   YCLASS                = "rd",
   YEXPVER               = "wave",
   ISTREAM               = 1045,
   CPATH                 = "${WORK_DIR}",
   LGRIBIN               = ${lgribin},
-  LGRIBOUT              = ${lgribout},
   LNOCDIN               = ${lnocdin},
-  NPROMA_WAM            = ${nproma},
-  LL1D                  = F,
+  LGRIBOUT              = ${lgribout},
   LFRSTFLD              = T,
   IDELRES               = 0,  ! regular output for restart spectra, ignored if NAOS sections exists
+  IDELINT               = ${ppfreq},
+  LSECONDORDER          = F,
+  IREST                 = 1,
   LRSTPARALR            = F,
   LRSTPARALW            = F,
-  LSECONDORDER          = F,
-  LWVFLX_SNL            = T,
   LLNORMWAMOUT          = T,
   LLNORMWAMOUT_GLOBAL   = T,
   CNORMWAMOUT_FILE      = "statistics.log",
-  LCIWA1                = ${lciwa1},
-  LCIWA2                = ${lciwa2},
-  LCIWA3                = ${lciwa3},
-  LCISCAL               = ${lciscal},
   ${OUTPUT_FLAGS}
 /
 ${NAWI}

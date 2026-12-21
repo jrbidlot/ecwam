@@ -26,7 +26,7 @@
 !     ----------
 
 !       *CALL* *SDICE3 (KIJS, KIJL, FL1, FLD,SL,
-!                       WAVNUM, CGROUP,                      
+!                       WAVNUM, CGROUP,
 !                       CICV, CITH, ALPFAC)*
 !          *KIJS*   - INDEX OF FIRST GRIDPOINT
 !          *KIJL*   - INDEX OF LAST GRIDPOINT
@@ -53,7 +53,7 @@
 !     REFERENCE.
 !     ----------
 
-!     Jie Yu * , W. Erick Rogers, David W. Wang, 2022 
+!     Jie Yu * , W. Erick Rogers, David W. Wang, 2022
 !     DOI:10.1016/j.coldregions.2022.103582
 
 ! ----------------------------------------------------------------------
@@ -94,7 +94,7 @@
 
       REAL(KIND=JWRB), DIMENSION(KIJL) :: ALPTMP
       REAL(KIND=JWRB), DIMENSION(KIJL,NFRE) :: ALP  !! ALP=SPATIAL ATTENUATION RATE OF ENERGY
-      REAL(KIND=JWRB), DIMENSION(KIJL,NFRE) :: FLDICE 
+      REAL(KIND=JWRB), DIMENSION(KIJL,NFRE) :: FLDICE
       REAL(KIND=JWRB), DIMENSION(NFRE)      :: FRP
 
 ! ----------------------------------------------------------------------
@@ -127,7 +127,7 @@
            ENDDO
            CDICE2 = 2._JWRB*CDICE*ZALPFACB
            DO IJ = KIJS,KIJL
-             ALPTMP(IJ) = (CDICE2*(CITH(IJ)**1.25_JWRB)) * ALPFAC(IJ) 
+             ALPTMP(IJ) = (CDICE2*(CITH(IJ)**1.25_JWRB)) * ALPFAC(IJ)
            ENDDO
            DO M = 1,NFRE
              DO IJ = KIJS,KIJL

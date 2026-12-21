@@ -23,6 +23,31 @@ source ${SCRIPTS_DIR}/ecwam_runtime.sh
 source ${SCRIPTS_DIR}/ecwam_parse_commandline.sh
 source ${SCRIPTS_DIR}/ecwam_helper_functions.sh
 
+
+restart_files_from=$(read_config input.from)
+
+if [[ ${restart_files_from} == file ]] ; then
+# In case you alrady have initial conditions, get them instead of running preset
+# We assume that they are in the appropriate format
+  restart_files=$(read_config input.file)
+
+  mkdir -p ${RUN_DIR}/restart/
+  cd ${WORK_DIR}
+
+  echo "Fetching restart files from "${restart_files}
+  echo "+ ${SCRIPTS_DIR}/ecwam_retrieve.sh ${restart_files} ${RUN_DIR}/restart/${restart_files}"
+  log ${SCRIPTS_DIR}/ecwam_retrieve.sh ${restart_files} ${RUN_DIR}/restart/${restart_files} || {
+    echo "ERROR: Could not retrieve forcings ${restart_files}"
+    exit 4
+  }
+  echo ""
+  tar xvf ${RUN_DIR}/restart/${restart_files} -C ${RUN_DIR}/restart
+
+  echo "Restart files have been copied to    ${RUN_DIR}/restart/"
+
+else
+# Run preset to generate your first inital conditions
+
 function cleanup() {
   shopt -s nullglob
   LOG_DIR=${RUN_DIR}/logs/preset
@@ -145,16 +170,34 @@ begoffo=$(read_config forcings.at[1].begin --format="%Y%m%d%H%M%S" --default=${e
 
 # MODEL SETUP:
 ##############
+cldomain=$(read_config cldomain --default=g)
 wamnang=$(read_config directions)
+wamnfre_phys=$(read_config frequencies_phys)
 wamnfre=$(read_config frequencies)
+fr1=$(read_config fr1 --default=4.177248E-02)
+ifre1=$(read_config ifre1 --default=1)
 
 forcings_file=$(read_config forcings.file)
 
 opti=1
-fetch=50000.0
-fmax=0.2000000
+fetch=1200.0
+fmax=0.4000000
+lmaskice=$(read_config physics.lmaskice --default=$(read_config lmaskice --default=T))
+
+if [[ $(read_config forcings.sea_ice --default=True) == "True" ]] ; then
+  licerun=T
+else
+  licerun=F
+fi
 llunstr=F
-lgribout=F
+if [ $(read_config output.restart.format --default=binary) = binary ] ; then
+  lgribout=F
+else
+  lgribout=T
+fi
+
+
+nproma=$(read_config nproma --default=24)
 
 assert_executable_is_available ${PRESET}-${prec} || abort 4
 
@@ -192,6 +235,7 @@ ln -s ${DATA_DIR}/${forcings_file} sfcwindin
 cat > PREINFO <<EOF
 &NALINE
  HEADER    = " WAVE MODEL INITIALISATION "
+ CLDOMAIN  = "${cldomain}",
  CPATH     = "${WORK_DIR}"
  CDATEA    = "${begofrn}"
  IOPTI     = ${opti}
@@ -204,6 +248,8 @@ cat > PREINFO <<EOF
  SB        = 9.000000E-02
  THETA     = 0.0
  FETCH     = ${fetch}
+ LICERUN   = ${licerun},
+ LMASKICE  = ${lmaskice},
  LLUNSTR   = ${llunstr}
  ! IDELWI    =  21600
  CLTUNIT   = "S"
@@ -212,8 +258,11 @@ cat > PREINFO <<EOF
  YCLASS    = "rd"
  YEXPVER   = "wave"
  NANG      = ${wamnang}
- NFRE      = 38 
+ NFRE      = ${wamnfre_phys}
  NFRE_RED  = ${wamnfre}
+ FR1       = ${fr1}
+ IFRE1     = ${ifre1}
+ NPROMA_WAM = ${nproma}
 /
 EOF
 
@@ -269,3 +318,5 @@ touch ${RUN_DIR}/preset.completed
 echo "==============================================================================="
 echo "ecwam_run_preset end"
 echo "==============================================================================="
+
+fi

@@ -1,12 +1,24 @@
 grid:        O48
-directions:  12 
+cldomain:     g
+directions:  12
 frequencies: 25
+frequencies_phys: 33
+fr1:         4.177248E-02
+ifre1:       1
 bathymetry:  ETOPO1
+lsubgrid:    T
 
 advection:
+    irefra: 0
     timestep: 900
 physics:
+    iphys: 0
     timestep: 900
+    llgcbz0: T
+    llnormagam: T
+    lmaskice: F
+    lciwa3: T
+    lciscal: T
 
 analysis.begin: 2022-12-31 12:00:00
 analysis.end:   2023-01-01 00:00:00
@@ -14,10 +26,10 @@ forecast.begin: 2023-01-01 00:00:00
 forecast.end:   2023-01-01 06:00:00
 
 begin: ${analysis.begin}
+fcbegin: ${forecast.begin}
 end:   ${forecast.end}
 
-nproma: 24
-iphys: 0
+nproma: 32
 
 forcings:
     file:  data/forcings/oper_an_12h_fc_2023010100_36h_O48.grib
@@ -25,10 +37,14 @@ forcings:
     at:
       - begin:     ${analysis.begin}
         end:       ${analysis.end}
-        timestep:  06:00 
+        timestep:  06:00
       - begin:     ${forecast.begin}
         end:       ${forecast.end}
-        timestep:  01:00 
+        timestep:  01:00
+
+input:
+    from: preset 
+    format: binary 
 
 output:
     fields:
@@ -37,7 +53,7 @@ output:
           - mwd         # Mean wave direction
           - mwp         # Mean wave period
           - pp1d        # Peak wave period
-          - dwi         # 10 metre wind direction 
+          - dwi         # 10 metre wind direction
           - cdww        # Coefficient of drag with waves
           - wind        # 10 metre wind speed
         format: grib    # (default : grib) or binary
@@ -45,9 +61,9 @@ output:
           - timestep: 01:00
 
     restart:
-        format: binary # (default : binary) or grib
+        format: binary
         at:
-          - time: ${end}
+          - time: ${analysis.end}
 
 
 validation:
@@ -57,63 +73,73 @@ validation:
     # initial analysis time
     - name: swh
       time: 2022-12-31 12:00:00
-      average: 0.1337362278436861E+01
+      marstype: an
+      average: 3.828369846198414e-01
       relative_tolerance: 1.e-14
-      hashes: ['0x3FF565D5FD0CA556']
+      hashes: ['0x3FD88066B2290DE9']
 
-    # initial forecast time
+    # last analysis time
     - name: swh
       time: 2023-01-01 00:00:00
-      average: 0.1490252638493936E+01
+      marstype: an
+      average: 1.122613536286419e+00
       relative_tolerance: 1.e-14
-      hashes: ['0x3FF7D8132691BF26']
+      hashes: ['0x3FF1F6399C865A71']
 
-    # 6h into forcast
+    # 6h into forecast
     - name: swh
       time: 2023-01-01 06:00:00
-      average: 0.1549563711889876E+01
+      marstype: fc
+      average: 1.254741760261076e+00
       relative_tolerance: 1.e-14
-      hashes: ['0x3FF8CB03519A2A87']
+      hashes: ['0x3FF4136C1893F2DC']
     - name: swh
       time: 2023-01-01 06:00:00
-      minimum: 0.2299725580886074E-01
+      marstype: fc
+      minimum: 4.326744273250027e-03 
       relative_tolerance: 1.e-14
-      hashes: ['0x3F978C97B663204D']
+      hashes: ['0x3F71B8EB926DA040']
     - name: swh
       time: 2023-01-01 06:00:00
-      maximum: 0.7301215285182999E+01
+      marstype: fc
+      maximum: 7.334088975626300e+00 
       relative_tolerance: 1.e-14
-      hashes: ['0x401D3471C79BAA49']
+      hashes: ['0x401D561B6BA1138F']
 
   single_precision:
 
     # initial analysis time
     - name: swh
       time: 2022-12-31 12:00:00
+      marstype: an
       average: 0.1337408304214478E+01
       relative_tolerance: 1.e-6
       hashes: ['0x3FF5660640000000']
 
-    # initial forecast time
+    # last analysis time
     - name: swh
       time: 2023-01-01 00:00:00
+      marstype: an
       average: 0.1490256071090698E+01
       relative_tolerance: 1.e-6
       hashes: ['0x3FF7D816C0000000']
 
-    # 6h into forcast
+    # 6h into forecast
     - name: swh
       time: 2023-01-01 06:00:00
+      marstype: fc
       average: 0.1549521923065186E+01
       relative_tolerance: 1.e-6
       hashes: ['0x3FF8CAD780000000']
     - name: swh
       time: 2023-01-01 06:00:00
+      marstype: fc
       minimum: 0.2299725636839867E-01
       relative_tolerance: 1.e-6
       hashes: ['0x3F978C97C0000000']
     - name: swh
       time: 2023-01-01 06:00:00
+      marstype: fc
       maximum: 0.7301214218139648E+01
       relative_tolerance: 1.e-6
       hashes: ['0x401D347180000000']

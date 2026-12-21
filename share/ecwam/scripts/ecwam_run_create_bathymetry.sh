@@ -128,11 +128,14 @@ ${amowep}
 ${amoeap}
 ${iper}
 ${irgg}
+EOF
+fi
+
+cat >> for_md5 <<EOF
 ${fr1}
 ${wamnfre}
 ${ifre1}
 EOF
-fi
 
 cat reference_levels >> for_md5
 md5=$(cat for_md5 | md5sum | awk '{print $1}')
@@ -173,12 +176,12 @@ else
     echo "\n\n\t Getting ETOPO1 data set\n"
     log ${SCRIPTS_DIR}/ecwam_retrieve.sh ${ETOPO1} ${DATA_DIR}/${ETOPO1}
     ln -sf ${DATA_DIR}/${ETOPO1} ETOPO1_Ice_g_int.xyz
-    CREATE_WAM_BATHYMETRY_EXE=${CREATE_WAM_BATHYMETRY_ETOPO1}
+    CREATE_WAM_BATHYMETRY_EXE=${CREATE_WAM_BATHYMETRY_ETOPO1}-${prec}
   else
     echo "\n\n\t Getting ETOPO2 data set\n"
     log ${SCRIPTS_DIR}/ecwam_retrieve.sh ${ETOPO2} ${DATA_DIR}/${ETOPO2}
     ln -sf ${DATA_DIR}/${ETOPO2} etopo2_2006apr.dat
-    CREATE_WAM_BATHYMETRY_EXE=${CREATE_WAM_BATHYMETRY_ETOPO2}
+    CREATE_WAM_BATHYMETRY_EXE=${CREATE_WAM_BATHYMETRY_ETOPO2}-${prec}
   fi
 
   assert_executable_is_available ${CREATE_WAM_BATHYMETRY_EXE} || abort 4
@@ -209,7 +212,7 @@ ${iper}
 ${irgg}
 #REFERENCE INITIAL FREQUENCY (FR1):
 ${fr1}
-#TOTAL NUMBER OF FREQUENCIES (NFRE) AND INDEX OF FR1 (IFRE1)
+#TOTAL NUMBER OF FREQUENCIES (NFRE_RED) AND INDEX OF FR1 (IFRE1)
 ${wamnfre} ${ifre1} 
 #DO YOU WANT TO CREATE OUTPUT FILES TO PLOT WITH METVIEW AS GEOPOINTS
 F
@@ -245,13 +248,22 @@ EOF
   mkdir -p ${DATA_DIR}/data/bathymetry/$(dirname ${WAM_TOPO})
   mv wam_topo_${cwamresol} ${DATA_DIR}/data/bathymetry/${WAM_TOPO}
 
-  for ip in 0 1 2; do
-    if [[ ! -r wam_grib_subgrid_${ip} ]] ; then
-      echo "\n\n\t File wam_grib_subgrid_${ip} does not exist\n\n"
-      abort 9
-    fi
-     mv wam_grib_subgrid_${ip} ${DATA_DIR}/data/bathymetry/${subgrid_files[$ip]}
-  done
+  if [[ $llobstrout = T ]] ; then
+    for ip in 0 1 2; do
+      if [[ ! -r wam_grib_subgrid_${ip} ]] ; then
+        echo "\n\n\t File wam_grib_subgrid_${ip} does not exist\n\n"
+        abort 9
+      fi
+       mv wam_grib_subgrid_${ip} ${DATA_DIR}/data/bathymetry/${subgrid_files[$ip]}
+    done
+  else
+    for ip in 0 1 2
+    do
+      echo "llobstrout was set to false. No need for this file"
+      rm -f ${DATA_DIR}/data/bathymetry/${subgrid_files[$ip]}
+      touch ${DATA_DIR}/data/bathymetry/${subgrid_files[$ip]}
+    done
+  fi
 
 fi
 

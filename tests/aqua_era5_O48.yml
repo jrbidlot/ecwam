@@ -1,17 +1,30 @@
 grid:        O48
+cldomain:     g
 directions:  12
 frequencies: 25
+frequencies_phys: 33
+fr1:         4.177248E-02
+ifre1:       1
 bathymetry:  aqua
+lsubgrid:    F
 
 advection:
+    irefra: 0
     timestep: 1200
 physics:
+    iphys: 1
     timestep: 1200
+    llgcbz0: T
+    llnormagam: T
+    lmaskice: T
+    lciwa3: F
+    lciscal: F
 
 begin:     2022-01-01 00:00:00
 end:       2022-01-01 06:00:00
 
 nproma: 24
+
 
 forcings:
     file:  data/forcings/era5_2022010100_36h_O48.grib
@@ -20,16 +33,26 @@ forcings:
         end:       ${end}
         timestep:  01:00
 
+input:
+    from: preset 
+    format: binary 
+
 output:
     fields:
         name:
           - swh         # Significant height of combined wind waves and swell
+          - mwd         # Mean wave direction
+          - mwp         # Mean wave period
+          - pp1d        # Peak wave period
+          - dwi         # 10 metre wind direction
+          - cdww        # Coefficient of drag with waves
+          - wind        # 10 metre wind speed
         format: grib    # (default : grib) or binary
         at:
           - timestep: 01:00
 
     restart:
-        format: binary # (default : binary) or grib
+        format: binary
         at:
           - time: ${end}
 
@@ -38,36 +61,41 @@ validation:
 
   double_precision:
 
-    # initial time
+    # initial analysis time
     - name: swh
       time: 2022-01-01 00:00:00
-      average: 0.1297292357578561E+01
+      marstype: an
+      average: 3.757011309143647e-01 
       relative_tolerance: 1.e-14
-      hashes: ['0x3FF4C1B5A1926918']
+      hashes: ['0x3FD80B7CC1963BFC']
 
     # After 1h
     - name: swh
       time: 2022-01-01 01:00:00
-      average: 0.1310657012118055E+01
+      marstype: an
+      average: 4.594959333480445e-01 
       relative_tolerance: 1.e-14
-      hashes: ['0x3FF4F8737CB51F37']
+      hashes: ['0x3FDD6861A197FD7E']
 
     # After 6h
     - name: swh
       time: 2022-01-01 06:00:00
-      average: 0.1349752334552524E+01
+      marstype: fc
+      average: 7.015651557296426e-01 
       relative_tolerance: 1.e-14
-      hashes: ['0x3FF59895E769A4D3']
+      hashes: ['0x3FE67338C4FBE71D']
     - name: swh
       time: 2022-01-01 06:00:00
-      minimum: 0.8578696971216837E+00
+      marstype: fc
+      minimum: 2.172189516045184e-01 
       relative_tolerance: 1.e-14
-      hashes: ['0x3FEB73AB26ABBEEE']
+      hashes: ['0x3FCBCDD4A29B3D76']
     - name: swh
       time: 2022-01-01 06:00:00
-      maximum: 0.6566551146080710E+01
+      marstype: fc
+      maximum: 4.283494243071386e+00 
       relative_tolerance: 1.e-14
-      hashes: ['0x401A4425FBCFB63D']
+      hashes: ['0x4011224C509A622E']
 
   single_precision:
 

@@ -70,20 +70,20 @@
       REAL(KIND=JWRB) :: CD, U10, HS, HSWS, USTAR2, USTAR, TSTAR, DSTAR, WAGEP, ZMSS
       REAL(KIND=JWRB) :: E, ESTAR, FMSTAR, TSTAR_0, XP, BETA_K, ALPHA_K
       REAL(KIND=JWRB) :: E_LIM, E_STAR_OBS, FP, XNUSTAR, XNU_OBS
-      REAL(KIND=JWRB) :: CDSQRTINV, Z0, BETA, DFETCH, FETCHSTAR  
-      REAL(KIND=JWRB) :: T10, E10, FP10, FETCH10, T_0, E_OBS 
+      REAL(KIND=JWRB) :: CDSQRTINV, Z0, BETA, DFETCH, FETCHSTAR
+      REAL(KIND=JWRB) :: T10, E10, FP10, FETCH10, T_0, E_OBS
       REAL(KIND=JWRB) :: DEPTH, PHIAW, PHIOC, TAUOC, TAUWN
       REAL(KIND=JWRB) :: Z0VIS
       REAL(KIND=JWRB) :: XLOGE_YV, XLOGF_YV
       REAL(KIND=JPHOOK) :: ZHOOK_HANDLE
-      REAL(KIND=JWRB) :: Tws, Ews, Fws  
+      REAL(KIND=JWRB) :: Tws, Ews, Fws
 
       CHARACTER(LEN=72) :: CPATH
       CHARACTER(LEN=100) :: TITL
 
       LOGICAL, SAVE :: FRSTIME
       LOGICAL :: LPARAM
-      LOGICAL :: LMSS, LDEPTH, LPHIAW, LPHIOC, LTAUOC, LTAUW 
+      LOGICAL :: LMSS, LDEPTH, LPHIAW, LPHIOC, LTAUOC, LTAUW
 
       DATA FRSTIME/.TRUE./   
 !
@@ -182,12 +182,12 @@
 !            TAKE RELATION BETWEEN USTAR AND U10G FROM BUILDSTRESS
 !
             CD     = GOUT(I,J,IPCD)
-            U10    = GOUT(I,J,IPU10) 
+            U10    = GOUT(I,J,IPU10)
             HS     = GOUT(I,J,IPHS)
             IF (LMSS) THEN
-              ZMSS   = GOUT(I,J,IPMSS)
+              ZMSS = GOUT(I,J,IPMSS)
             ELSE
-              ZMSS   = 0.0_JWRB 
+              ZMSS = 0.0_JWRB
             ENDIF
             USTAR2 = MAX(CD*MAX(U10**2,EPSU10**2),EPSUS)
             USTAR  = SQRT(USTAR2)
@@ -198,7 +198,7 @@
             ESTAR = G**2*E/(USTAR**4)
             FMSTAR= USTAR/(GOUT(I,J,IPT1)*G)
 
-            HSWS  = GOUT(I,J,IPHSWS) 
+            HSWS  = GOUT(I,J,IPHSWS)
             Tws   = G*ITIME/USTAR
             E     = HSWS**2/16.0_JWRB
             Ews   = G**2*E/(USTAR**4)
@@ -210,7 +210,7 @@
             ALPHA_K = 2.25_JWRB/10000.0_JWRB
               
             E_LIM = BETA_K**2/16.0_JWRB
-            E_STAR_OBS = E_LIM/(1.+TSTAR_0/TSTAR)**XP 
+            E_STAR_OBS = E_LIM/(1.+TSTAR_0/TSTAR)**XP
 
             FP     = 1.0_JWRB/GOUT(I,J,IPTP)
             XNUSTAR = USTAR*FP/G
@@ -220,7 +220,7 @@
 
             CDSQRTINV = MIN(1./SQRT(CD),50.0_JWRB)
             Z0        = XNLEV/(EXP(XKAPPA*CDSQRTINV)-1.0_JWRB)
-            Z0VIS     = RNUM/USTAR 
+            Z0VIS     = RNUM/USTAR
             BETA      = MAX(G*(Z0-Z0VIS)/USTAR2,ALPHAMIN)
 
             DFETCH = (NGY-J+1)*DELPHI

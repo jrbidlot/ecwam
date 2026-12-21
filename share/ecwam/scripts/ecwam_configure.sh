@@ -37,6 +37,7 @@ function ecwam_configure {
   #     llgrib_bathy_out: T if model input bathymetry in grib
   #     llgrib_obstrt_out: T if subgrid obstruction coefficients in grib 
   #     llobstrout: T if subgrid obstruction coefficients produced
+  #     llgribout: T The subgrid information will be in grib otherwise pure binary
   #                                                                      #
   #     Usage   : ecwam_configure $wamresol $wamnfre $wambathy           #
   #     -----                                                            #
@@ -81,8 +82,10 @@ function ecwam_configure {
     else
       deptha=3.0
     fi
-  else
+  elif [[ $wambathy = "ETOPO2" ]] ; then
     deptha=5.0
+  else
+    deptha=1.0
   fi
 
   # set up different configuration
@@ -164,16 +167,6 @@ function ecwam_configure {
     iper=1
   elif [[ $wamresol = medite25 ]] ; then
     xdella=0.2500000
-    amosop=9.00000
-    amonop=90.00000
-    amowep=-98.00000
-    amoeap=42.0000
-    iper=0
-    ##!!
-    cldomain=m
-    ##!!
-  elif [[ $wamresol = medite25 ]] ; then
-    xdella=0.2500000
     amosop=30.00000
     amonop=46.00000
     amowep=-6.00000
@@ -205,6 +198,21 @@ function ecwam_configure {
     ##!!
     cldomain=m
     ##!!
+  elif [[ $wamresol = lam_highres ]] ; then
+    xdella=0.016666667
+    amosop=30.00000
+    amonop=46.00000
+    amowep=10.00000
+    amoeap=24.0000
+    iper=0
+    deptha=1.0
+    irgg=0
+    fr1=0.055
+    ifre1=1
+    ##!!
+    cldomain=m
+    ##!!
+    llobstrout=F
   elif [[ $wamresol = onegrdpt ]] ; then
   # one grid point setup
     xdella=0.5000000

@@ -1,0 +1,211 @@
+grid:        O96
+cldomain:     g
+directions:  24 
+frequencies: 25
+frequencies_phys: 33
+fr1:         4.177248E-02
+ifre1:       1
+bathymetry:  ETOPO1
+lsubgrid:    T
+
+advection:
+    irefra: 2
+    timestep: 1200
+    fast_waves:
+        timestep: 600
+        max_frequency: 3
+physics:
+    iphys: 1
+    timestep: 1200 
+    llgcbz0: T
+    llnormagam: T
+    lmaskice: F
+    lciwa3: T
+    lciscal: T
+
+analysis.begin: 2022-12-31 12:00:00
+analysis.end:   2023-01-01 00:00:00
+forecast.begin: 2023-01-01 00:00:00
+forecast.end:   2023-01-01 06:00:00
+
+begin: ${analysis.begin}
+fcbegin: ${forecast.begin}
+end:   ${forecast.end}
+
+nproma: 32
+ll1d: F
+
+forcings:
+    # For testing the internal interpolation scheme in ecWAM, we do not match the wind forcing resolution with the model grid resolution
+    file:  data/forcings/oper_an_12h_fc_2023010100_36h_O48.grib
+
+    at:
+      - begin:     ${analysis.begin}
+        end:       ${analysis.end}
+        timestep:  06:00
+      - begin:     ${forecast.begin}
+        end:       ${forecast.end}
+        timestep:  01:00
+
+input:
+    from: preset 
+    format: grib 
+
+output:
+    fields:
+        name:
+          - swh         # Significant height of combined wind waves and swell
+          - mwd         # Mean wave direction
+          - mwp         # Mean wave period
+          - pp1d        # Peak wave period
+          - dwi         # 10 metre wind direction
+          - cdww        # Coefficient of drag with waves
+          - wind        # 10 metre wind speed
+          - msqs        # Mean square slope of waves
+          - shww        # Significant height of wind waves
+          - shts        # Significant height of total swell
+          - mdww        # Mean direction of wind waves    
+          - mdts        # Mean direction of total swell
+          - mpww        # Mean period of wind waves
+          - mpts        # Mean period of total swell
+          - mp1         # Mean wave period based on first moment
+          - mp2         # Mean zero-crossing wave period
+          - wdw         # Wave spectral directional width
+          - p1ww        # Mean wave period based on first moment for wind waves
+          - p1ps        # Mean wave period based on first moment for swell
+          - p2ww        # Mean wave period based on second moment for wind waves
+          - p2ps        # Mean wave period based on second moment for swell
+          - dwww        # Wave spectral directional width for wind waves
+          - dwps        # Wave spectral directional width for swell
+          - wsk         # Wave spectral kurtosis
+          - bfi         # Benjamin-Feir index
+          - wsp         # Wave spectral peakedness
+          - wmb         # Model bathymetry
+          - hmax        # Maximum individual wave height
+          - tmax        # Period corresponding to maximum individual wave height
+          - ust         # U-component stokes drift
+          - vst         # V-component stokes drift
+          - phioc       # Normalised energy flux to ocean
+          - phiaw       # Normalised energy flux to waves
+          - tauoc       # Normalised momentum flux to ocean
+          - swh1        # Swell partition 1 wave height
+          - mwd1        # Swell partition 1 direction
+          - mwp1        # Swell partition 1 mean period
+          - swh2        # Swell partition 2 wave height
+          - mwd2        # Swell partition 2 direction
+          - mwp2        # Swell partition 2 mean period
+          - swh3        # Swell partition 3 wave height
+          - mwd3        # Swell partition 3 direction
+          - mwp3        # Swell partition 3 mean period
+          - sh10        # Wave height with period > 10s
+          - wss         # Spectral skewness
+          - wefxm       # Wave energy flux magnitude
+          - wefxd       # Wave energy flux direction
+          - h1012       # Significant wave height 10<=T<=12
+          - h1214       # Significant wave height 12<=T<=14
+          - h1417       # Significant wave height 14<=T<=17
+          - h1721       # Significant wave height 17<=T<=21
+          - h2125       # Significant wave height 21<=T<=25
+          - h2530       # Significant wave height 25<=T<=30
+          - weta        # Wave induced sea level correction
+          - wraf        # Spectral width index
+          - wnslc       # Number of freak waves events
+          - utaua       # U-component atmospheric stress
+          - vtaua       # V-component atmospheric stress
+          - utauo       # U-component stress into oceans
+          - vtauo       # V-component stress into oceans
+          - wphio       # Turbulence energy flux into oceans
+          - tdcmax      # Time domain maximum crest height
+          - tdhmax      # Time domain maximum wave height
+          - stcmax      # Space time maximum crest height
+          - sthmax      # Space time maximum wave height
+          - sibm        # Sea ice break up memory
+          - xwrs        # U-component wave radiative stress to sea ice
+          - ywrs        # V-component wave radiative stress to sea ice
+        format: grib    # (default : grib) or binary
+        at:
+          - timestep: 01:00
+
+    restart:
+        format: grib
+        at:
+          - time: ${analysis.end}
+
+
+validation:
+
+  double_precision:
+
+    # initial analysis time
+    - name: swh
+      time: 2022-12-31 12:00:00
+      marstype: an
+      average: 4.038466528422345e-01
+      relative_tolerance: 1.e-14
+      hashes: ['0x3FD9D89FA1A39D15']
+
+    # initial forecast time
+    - name: swh
+      time: 2023-01-01 00:00:00
+      marstype: an
+      average: 9.733740067184132e-01
+      relative_tolerance: 1.e-14
+      hashes: ['0x3FEF25E13EB439E9']
+
+    # 6h into forecast
+    - name: swh
+      time: 2023-01-01 06:00:00
+      marstype: fc
+      average: 1.115776155911430e+00
+      relative_tolerance: 1.e-14
+      hashes: ['0x3FF1DA381934BD30']
+    - name: swh
+      time: 2023-01-01 06:00:00
+      marstype: fc
+      minimum: 4.326797546262367e-03
+      relative_tolerance: 1.e-14
+      hashes: ['0x3F71B8F9DF525EC6']
+    - name: swh
+      time: 2023-01-01 06:00:00
+      marstype: fc
+      maximum: 6.289724019236551e+00 
+      relative_tolerance: 1.e-14
+      hashes: ['0x401928AD69CDF257']
+
+  single_precision:
+
+    # initial analysis time
+    - name: swh
+      time: 2022-12-31 12:00:00
+      marstype: an
+      average: 4.039332563619328e-01
+      relative_tolerance: 1.e-6
+      hashes: ['0x3FD9DA0ADF75D79E']
+
+    # last analysis time
+    - name: swh
+      time: 2023-01-01 00:00:00
+      marstype: an
+      average: 9.740975537893722e-01
+      relative_tolerance: 1.e-6
+      hashes: ['0x3FEF2BCEA2147251']
+
+    # 6h into forecast
+    - name: swh
+      time: 2023-01-01 06:00:00
+      marstype: fc
+      average: 1.116009510311353e+00
+      relative_tolerance: 1.e-6
+      hashes: ['0x3FF1DB2CC9CCFEEA']
+    - name: swh
+      time: 2023-01-01 06:00:00
+      marstype: fc
+      minimum: 4.326592382617202e-03
+      relative_tolerance: 1.e-6
+      hashes: ['0x3F71B8C2CC955ADC']
+    - name: swh
+      time: 2023-01-01 06:00:00
+      marstype: fc
+      maximum: 6.288749015943960e+00
+      relative_tolerance: 1.e-6
+      hashes: ['0x401927ADD270ED0C']
