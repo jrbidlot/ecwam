@@ -137,37 +137,37 @@ validation:
     - name: swh
       time: 2022-12-31 12:00:00
       marstype: an
-      average: 3.828369846198414e-01 
+      average: 3.836255631230341e-01
       relative_tolerance: 1.e-14
-      hashes: ['0x3FD88066B2290DE9']
+      hashes: ['0x3FD88D523BE17915']
 
     # last analysis time
     - name: swh
       time: 2023-01-01 00:00:00
       marstype: an
-      average: 1.058864941395506e+00 
+      average: 1.067071338714046e+00
       relative_tolerance: 1.e-14
-      hashes: ['0x3FF0F11C5D62CB62']
+      hashes: ['0x3FF112B96564698A']
 
     # 6h into forecast
     - name: swh
       time: 2023-01-01 06:00:00
       marstype: fc
-      average: 1.223740010565703e+00 
+      average: 1.234755656194993e+00
       relative_tolerance: 1.e-14
-      hashes: ['0x3FF3947067C2FB75']
+      hashes: ['0x3FF3C18F259E8945']
     - name: swh
       time: 2023-01-01 06:00:00
       marstype: fc
-      minimum: 4.326744273250027e-03 
+      minimum: 1.000000000000000e-02
       relative_tolerance: 1.e-14
-      hashes: ['0x3F71B8EB926DA040']
+      hashes: ['0x3F847AE147AE147B']
     - name: swh
       time: 2023-01-01 06:00:00
       marstype: fc
-      maximum: 6.510952502384819e+00 
+      maximum: 6.408386641264662e+00
       relative_tolerance: 1.e-14
-      hashes: ['0x401A0B3721FE3569']
+      hashes: ['0x4019A2301B916B87']
 
   single_precision:
 
