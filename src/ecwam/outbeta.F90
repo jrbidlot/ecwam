@@ -9,7 +9,7 @@
 
 SUBROUTINE OUTBETA (KIJS, KIJL,                   & 
  &                  U10, USTAR, Z0M, Z0B, CHRNCK, &
- &                  BETAM , BETAHQ, CD)
+ &                  BETAM , BETAHQ, CD, USTAR_ATM)
 
 ! ----------------------------------------------------------------------
 
@@ -31,7 +31,7 @@ SUBROUTINE OUTBETA (KIJS, KIJL,                   &
 
 !       *CALL* *OUTBETA (KIJS, KIJL,
 !                        U10, USTAR, Z0M, Z0B,
-!                        CHRNCK , BETAHQ, CD)
+!                        CHRNCK , BETAHQ, CD, USTAR_ATM)
 !         *KIJS*    - INDEX OF FIRST GRIDPOINT.
 !         *KIJL*    - INDEX OF LAST GRIDPOINT.
 !         *U10*     - WIND SPEED.
@@ -45,6 +45,8 @@ SUBROUTINE OUTBETA (KIJS, KIJL,                   &
 !         *CD*      - OPTIONAL : DRAG COEFFICIENT THAT IS CONSISTENT WITH THE DERIVED CHARNOCK
 !                     AND WHETHER OR NOT VISCOSITY EFFECT WAS ACCOUNTED FOR IN Z0M
 !                     ASSUMING A LOGARTHMIC PROFILE FOR THE WIND.
+!         *USTAR_ATM* - OPTIONAL : ATMOSPHERIC MODEL FRICTION VELOCITY
+!                       IF PRESENT, IT WILL BE USED TO RECOMPUTE CHARNOCK BASED ON Z0M
 !         
 
 !     EXTERNALS.
@@ -85,6 +87,7 @@ SUBROUTINE OUTBETA (KIJS, KIJL,                   &
       REAL(KIND=JWRB), DIMENSION(KIJL), INTENT(OUT) :: BETAM 
       REAL(KIND=JWRB), DIMENSION(KIJL), INTENT(OUT) :: BETAHQ
       REAL(KIND=JWRB), DIMENSION(KIJL), INTENT(OUT), OPTIONAL :: CD
+      REAL(KIND=JWRB), DIMENSION(KIJL), INTENT(OUT), OPTIONAL :: USTAR_ATM 
 
 
       REAL(KIND=JWRB), PARAMETER :: AMAX=0.02_JWRB
@@ -118,6 +121,14 @@ IF (LHOOK) CALL DR_HOOK('OUTBETA',0,ZHOOK_HANDLE)
         BETAM(IJ) = MAX(MIN(CHRNCK(IJ), ALPHAMAXU10(IJ)), ALPHAMIN)
         BETAHQ(IJ) = MAX( BETAM(IJ)-MAX(Z0B(IJ)*GUSM2, ALPHA), MIN(4._JWRB*ALPHAMIN,BETAM(IJ)))
       ENDDO
+
+      IF( PRESENT(USTAR_ATM) ) THEN
+        DO IJ = KIJS,KIJL
+          USM(IJ) = 1.0_JWRB/MAX(USTAR_ATM(IJ), EPSUS)
+          GUSM2 = G*USM(IJ)**2
+          BETAM(IJ) = MAX(MIN((Z0M(IJ)-RNUM*USM(IJ))*GUSM2), ALPHAMIN)
+        ENDDO
+      ENDIF
 
       IF( PRESENT(CD) ) THEN
         DO IJ = KIJS,KIJL
