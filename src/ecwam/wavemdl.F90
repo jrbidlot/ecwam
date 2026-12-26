@@ -771,8 +771,8 @@ SUBROUTINE WAVEMDL (CBEGDAT, PSTEP, KSTOP, KSTPW, LLWAVEINIT_ONLY,&
           IJLB = IJFROMCHNK(KIJL,ICHNK)
 
           IF (LWCOU2W) THEN
-            DO IJ = KIJS, KIJL
-              USTAR_ATM(IJ,ICHNK) = SQRT(FF_NOW%USTRA(IJ,ICHNK)**2 + FF_NOW%VSTRA(IJ,ICHNK)**2)/FF_NOW%AIRD(IJ,ICHNK)
+            DO IJ = 1, NPROMA_WAM 
+              USTAR_ATM(IJ,ICHNK) = SQRT(SQRT(FF_NOW%USTRA(IJ,ICHNK)**2 + FF_NOW%VSTRA(IJ,ICHNK)**2)/FF_NOW%AIRD(IJ,ICHNK)
               IF ( USTAR_ATM(IJ,ICHNK) <= EPSUS) USTAR_ATM(IJ,ICHNK) = FF_NOW%UFRIC(IJ,ICHNK) 
             ENDDO
             CALL OUTBETA (1, NPROMA_WAM,                                                                          &
