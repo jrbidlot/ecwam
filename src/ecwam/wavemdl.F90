@@ -127,7 +127,7 @@ SUBROUTINE WAVEMDL (CBEGDAT, PSTEP, KSTOP, KSTPW, LLWAVEINIT_ONLY,&
       USE YOWMAP   , ONLY : NGX      ,NGY
       USE YOWMPP   , ONLY : IRANK    ,NPROC
       USE YOWPARAM , ONLY : NANG     ,NFRE     ,LL1D
-      USE YOWPCONS , ONLY : ZMISS    ,G        ,GM1
+      USE YOWPCONS , ONLY : ZMISS    ,G        ,GM1      ,EPSUS
       USE YOWPHYS  , ONLY : RNU      ,RNUM     ,PRCHAR
       USE YOWSTAT  , ONLY : MARSTYPE ,CDATEA   ,CDATEE   ,CDATEF   ,    &
      &            CDTPRO   ,IDELPRO  ,IDELWI   ,IDELWO   ,IASSI    ,    &
@@ -773,7 +773,7 @@ SUBROUTINE WAVEMDL (CBEGDAT, PSTEP, KSTOP, KSTPW, LLWAVEINIT_ONLY,&
           IF (LWCOU2W) THEN
             DO IJ = KIJS, KIJL
               USTAR_ATM(IJ,ICHNK) = SQRT(FF_NOW%USTRA(IJ,ICHNK)**2 + FF_NOW%VSTRA(IJ,ICHNK)**2)/FF_NOW%AIRD(IJ,ICHNK)
-              IF ( USTAR_ATM(IJ,ICHNK) <= 0.0_JWRB) USTAR_ATM(IJ,ICHNK) = FF_NOW%UFRIC(IJ,ICHNK) 
+              IF ( USTAR_ATM(IJ,ICHNK) <= EPSUS) USTAR_ATM(IJ,ICHNK) = FF_NOW%UFRIC(IJ,ICHNK) 
             ENDDO
             CALL OUTBETA (1, NPROMA_WAM,                                                                          &
      &                   FF_NOW%WSWAVE(:,ICHNK), FF_NOW%UFRIC(:,ICHNK), FF_NOW%Z0M(:,ICHNK), FF_NOW%Z0B(:,ICHNK), &
