@@ -473,7 +473,7 @@
       DO IC=1,5
         ITG=JPPFLAG-5+IC
         WRITE(COUTNAME(ITG),'(I0.3)') ITG
-        ITG = DEFINE_PARAMETER( ITG, 'COUTNAME(ITG)', 140079+IC, 0, 0, 0, .False., .False., &
+        ITG = DEFINE_PARAMETER( ITG, 'COUTNAME(ITG)', 212079+IC, 0, 0, 0, .False., .False., &
                               & 'EXTRA_FIELD '//TRIM(COUTNAME(ITG)) )
       ENDDO
 
